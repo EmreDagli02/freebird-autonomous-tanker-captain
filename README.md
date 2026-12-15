@@ -2,215 +2,215 @@
 Autonomous AI-based vessel navigation and collision avoidance system for safe tanker passage through the Istanbul Strait – EGETHON 2026 (3rd Place).
 <div align="center">
 
-# 🚢 Freebird · Boğaz'ın Yapay Kaptanı
+# 🚢 Freebird · AI Captain of the Bosphorus
 
-**İstanbul Boğazı'nı güneyden kuzeye geçen bir tankeri, gerçek kaptan gibi ve çarpışmadan geçiren yapay kaptan**
+**An AI captain that takes a tanker through the Istanbul Strait from south to north, behaving like a real captain, with zero collisions**
 
-*Boğaz Tanker Hackathonu · 12 Aralık 2026*
+*Bosphorus Tanker Hackathon · December 12, 2026*
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![LightGBM](https://img.shields.io/badge/LightGBM-Ensemble-9ACD32)
 ![scikit--learn](https://img.shields.io/badge/scikit--learn-MLP-F7931E?logo=scikitlearn&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-3D%20Köprüüstü-000000?logo=threedotjs)
-![Offline](https://img.shields.io/badge/çalışma-internetsiz-success)
+![Three.js](https://img.shields.io/badge/Three.js-3D%20Bridge%20View-000000?logo=threedotjs)
+![Offline](https://img.shields.io/badge/runs-offline-success)
 
-![Köprüüstü görünümü](docs/kopruustu.jpg)
+![Bridge view](docs/kopruustu.jpg)
 
 </div>
 
 ---
 
-## 📌 Özet
+## 📌 Summary
 
-| | Sonuç |
+| | Result |
 |---|---|
-| 🛡️ **Güvenlik** | 7 final senaryosunun **7'sinde** çarpışma, karaya oturma ve fizik ihlali **yok**; örnek kaptan (baseline) 7 finalin 4'ünde çarpışıyor |
-| 🧠 **Model** | Ensemble (0,6 LightGBM + 0,4 MLP), 5 algoritma × 2 veri kaynağı içinden seçildi |
-| 📈 **Benzerlik** | Hiç görülmemiş gemilerde kriter 1–3 puanı: **doğrulama 4,70 / test 4,40** (15 üzerinden, baseline = 0) |
-| ⏱️ **Varış zamanı** | Açık senaryolarda hata 1,5 ile 9 kat azaldı (acik_02: 277 sn → 31 sn) |
-| 🔁 **Tekrarlanabilirlik** | Deterministik: aynı senaryo iki kez çalıştırıldığında izler bayt bayt aynı |
+| 🛡️ **Safety** | **No** collisions, groundings or physics violations in **7 of 7** final scenarios; the baseline captain collides in 4 of 7 |
+| 🧠 **Model** | Ensemble (0.6 LightGBM + 0.4 MLP), selected from 5 algorithms × 2 data sources |
+| 📈 **Similarity** | Criteria 1–3 score on never-seen ships: **validation 4.70 / test 4.40** (out of 15, baseline = 0) |
+| ⏱️ **Arrival time** | Error reduced by 1.5× to 9× on open scenarios (acik_02: 277 s → 31 s) |
+| 🔁 **Reproducibility** | Deterministic: running the same scenario twice gives byte-identical tracks |
 
-Problemi bir **makine öğrenmesi projesi** olarak ele aldık: veri → preprocess → model karşılaştırma → güvenlik katmanı → görselleştirme.
+We treated the problem as a **machine learning project**: data → preprocessing → model comparison → safety layer → visualization.
 
 ---
 
-## 🗺️ Nasıl çalışıyor?
+## 🗺️ How it works
 
 ```
-senaryo.json
+scenario.json
     │
     ▼
-kod/calistir.py ── her 30 sn ──►  Model (Ensemble)  ──►  Güvenlik katmanı  ──►  ilerlet()
-    │                              Δrota, Δhız tahmini     tehlike varsa yana açıl
-    │                              (kaptan.py)             (guvenlik.py)
+kod/calistir.py ── every 30 s ──►  Model (Ensemble)  ──►  Safety layer  ──►  ilerlet()
+    │                                predicts Δcourse,     steer aside if
+    │                                Δspeed (kaptan.py)    danger (guvenlik.py)
     ▼
-cikti/iz_*.csv + cpa_*.csv  ──►  kontrol.py (puanlayıcıyla aynı kontrol)
+cikti/iz_*.csv + cpa_*.csv  ──►  kontrol.py (same checks as the official scorer)
     │
-    └──►  gorsel/gorsel_veri.py  ──►  gorsel/gorunum/index.html  (3D köprüüstü + 2D harita)
+    └──►  gorsel/gorsel_veri.py  ──►  gorsel/gorunum/index.html  (3D bridge + 2D map)
 ```
 
 ---
 
-## 🧹 Preprocess: veri sızıntısına çok dikkat ettik
+## 🧹 Preprocessing: built to prevent data leakage
 
-53 günlük ham AIS verisi (15 milyon kayıt) doğrudan kullanılmadı. Her adımda aynı kuralı izledik: **ölç → karar ver → not et.**
+The raw 53-day AIS dataset (15 million records) was never used directly. Every step followed the same rule: **measure → decide → document.**
 
-1. **Temizlik:** ITU geçersiz kodları (sog 102,3, lat 91…), tekrarlanan kayıtlar, imkânsız hızlar
-2. **Kinematik tutarlılık:** konumdan hesaplanan hız ile SOG arasındaki uyumsuzluk %5,6'dan %1,9'a indi
-3. **Geçiş segmentasyonu:** 41,02° / 41,22° K kapıları arası; çıkardığımız geçişler organizatör kataloğuyla 53 geçişte birebir eşleşti
-4. **Kalite filtresi ve 30 sn'ye yeniden örnekleme:** senaryo adımıyla aynı; rota dairesel interpolasyonla
-5. **Anomali etiketleme:** hatalar silinmeden önce etiketlendi (genel veride 3,26 milyon kayıt, 11 anomali türü)
-6. **Gemi bazında bölme:** aynı tanker hem eğitimde hem testte **asla** yer almıyor; açık senaryolar eğitimden çıkarıldı
-7. **Aynı özellik kodu:** özellikler eğitimde ve simülasyonda aynı fonksiyonla hesaplanıyor (`kaptan.py`, `cpa.py`)
+1. **Cleaning:** ITU invalid codes (sog 102.3, lat 91…), duplicate records, impossible speeds
+2. **Kinematic consistency:** mismatch between position-derived speed and reported SOG dropped from 5.6% to 1.9%
+3. **Passage segmentation:** between the 41.02° N / 41.22° N gates; our extracted passages matched the organizers' catalog exactly in 53 passages
+4. **Quality filter and 30 s resampling:** same step as the scenarios; course interpolated circularly
+5. **Anomaly labeling:** errors were labeled before removal (3.26 M records in the general dataset, 11 anomaly types)
+6. **Ship-based split:** the same tanker **never** appears in both training and test; open scenarios excluded from training
+7. **Shared feature code:** features are computed by the same function in training and simulation (`kaptan.py`, `cpa.py`)
 
-> 💡 **Bulgu:** 200 m'den büyük tankerler zamanlarının **%58'inde** ayırım hattının solunda, derin suyu izleyerek geçiyor. Model bunu gerçek kaptanlardan öğrendi.
+> 💡 **Finding:** tankers longer than 200 m spend **58%** of their time left of the separation line, following deep water. The model learned this from real captains.
 
-![Anomaliler](grafikler/08_anomali_turleri.png)
+![Anomalies](grafikler/08_anomali_turleri.png)
 
 ---
 
-## 🧠 Model karşılaştırması
+## 🧠 Model comparison
 
-Modelleri tek adım hatasıyla değil, **jürinin puanlama formülüyle kapalı döngüde** ölçtük: her model gerçek bir başlangıç noktasından bırakılıyor ve çıkışa kadar kendi kararlarıyla gidiyor. (Tek adımda iyi görünen kNN, kapalı döngüde 5 geçişte karaya oturdu.)
+We evaluated models not by one-step error but **in closed loop with the official scoring formula**: each model starts from a real starting point and sails to the exit on its own decisions. (kNN looked good on one-step error but ran aground in 5 passages in closed loop.)
 
-![Model karşılaştırması](grafikler/01_model_karsilastirma.png)
+![Model comparison](grafikler/01_model_karsilastirma.png)
 
-**Ana bulgular**
-1. **Kazanan Ensemble:** doğrulama 4,70, test 4,40. İki puanın birbirine yakın olması modelin ezberlemediğini gösteriyor.
-2. **Az ama temiz veri işe yarıyor:** yalnızca 28 temiz geçişle eğitilen LightGBM (Huber kaybı) 4,69 alıyor.
-3. **Ek özellikler fark yaratıyor:** geçmiş 300 sn hızı ve 200 m+ referans eğrileri LightGBM'in puanını 3,38'den 4,17'ye çıkarıyor (≈ %23).
-4. **Seçim yalnızca doğrulama puanıyla yapıldı;** test kümesi seçimde hiç kullanılmadı.
+**Key findings**
+1. **Ensemble wins:** validation 4.70, test 4.40. The two scores are close, so the model is not overfitting.
+2. **Less but clean data works:** LightGBM (Huber loss) trained on only 28 clean passages scores 4.69.
+3. **Extra features matter:** pre-entry 300 s speed and 200 m+ reference curves raise LightGBM from 3.38 to 4.17 (≈ 23%).
+4. **Selection used validation only;** the test set was never used for model selection.
 
-| Model | Hiperparametreler |
+| Model | Hyperparameters |
 |---|---|
-| LightGBM | 31 yaprak, öğrenme hızı 0,05, 400 ağaç, min 40 örnek/yaprak, alt örnekleme 0,8 / 0,9 |
-| MLP | 64-64 nöron, L2 1e-3, erken durdurma, standartlaştırma |
-| Ensemble | 0,6 LightGBM + 0,4 MLP: ağaçların basamaklı kararlarını MLP yumuşatıyor |
+| LightGBM | 31 leaves, learning rate 0.05, 400 trees, min 40 samples/leaf, subsample 0.8 / 0.9 |
+| MLP | 64-64 neurons, L2 1e-3, early stopping, standardization |
+| Ensemble | 0.6 LightGBM + 0.4 MLP: the MLP smooths the step-like decisions of the trees |
 
 ---
 
-## 🛡️ Güvenlik katmanı
+## 🛡️ Safety layer
 
-Trafik gerçek AIS kayıtlarından oynatılıyor ve diğer gemiler yol vermiyor. Her adımda modelin kararıyla önümüzdeki 2 dakikaya bakılıyor:
-- **Tehlike yoksa** modelin kararı **aynen** uygulanıyor (adımların çoğu böyle).
-- **Tehlike varsa** yalnızca **yana açılma** yapılıyor; hıza dokunulmuyor (hız müdahalesi zaman hatasını 70 sn'den 440 sn'ye çıkarıyordu).
-- Trafiğin hızı bildirilen COG'dan değil, son 2 dakikadaki konum değişiminden hesaplanıyor (bazı gemiler hatalı rota bildiriyor).
-- Karaya oturma, puanlayıcının yasak alanıyla (kara ve 10 m'den sığ su) 3 dakika ileriye bakılarak kontrol ediliyor.
+Traffic is replayed from real AIS records and other ships do not give way. At every step we look 2 minutes ahead with the model's decision:
+- **No danger:** the model's decision is applied **unchanged** (most steps).
+- **Danger:** only **lateral avoidance**; speed is not touched (speed intervention increased arrival error from 70 s to 440 s).
+- Traffic velocity is computed from position change over the last 2 minutes, not from reported COG (some ships report wrong courses).
+- Grounding is checked 3 minutes ahead against the scorer's forbidden area (land and water shallower than 10 m).
 
-![Finallerde en yakın geçiş](grafikler/05_finaller_en_yakin_gecis.png)
+![Closest approach in finals](grafikler/05_finaller_en_yakin_gecis.png)
 
-**Bilinçli bir denge:** model tek başına gerçek ize daha yakın gidiyor ama çarpışabiliyor. Çarpışan bir finalde rota, zaman ve hız puanlarının üçü de sıfırlandığı için güvenliği seçtik.
+**A deliberate trade-off:** the model alone follows the real track more closely but can collide. A collision zeroes route, time and speed scores for that final, so we chose safety.
 
-| | acik_01 rota hatası | acik_03 rota hatası |
+| | acik_01 route error | acik_03 route error |
 |---|---|---|
-| Model tek başına | 95 m | 49 m |
-| Model + güvenlik katmanı | 107 m | 118 m |
+| Model alone | 95 m | 49 m |
+| Model + safety layer | 107 m | 118 m |
 
-Dört kaçınma yaklaşımını denedik ve ölçtük:
+We tried and measured four avoidance approaches:
 
-| Yaklaşım | Kurala göre hatalı final | Gövdesi örtüşen final |
+| Approach | Finals failing the rule | Finals with hull overlap |
 |---|---|---|
-| Baseline (kaçınma yok) | 4/7 | 5/7 |
-| **Nokta mesafeli + ayar araması (seçilen)** | **0/7** | 3/7 (tek adım, ≤ 3 m) |
-| Gövde (boy × en) mesafeli | 1–5/7 | 2–6/7 |
-| Dinamik korumalı alan + yumuşak dümen | 1–3/7 | 2–4/7 |
+| Baseline (no avoidance) | 4/7 | 5/7 |
+| **Point distance + parameter search (selected)** | **0/7** | 3/7 (one step, ≤ 3 m) |
+| Hull (length × beam) distance | 1–5/7 | 2–6/7 |
+| Dynamic ship domain + smooth rudder | 1–3/7 | 2–4/7 |
 
 ---
 
-## 📊 Baseline ile karşılaştırma
+## 📊 Comparison with the baseline
 
-![Açık senaryolarda hata](grafikler/02_acik_hatalar_baseline_vs_model.png)
+![Errors on open scenarios](grafikler/02_acik_hatalar_baseline_vs_model.png)
 
-![Hız ve yan konum profili](grafikler/04_profil_acik_02.png)
-
----
-
-## 🎯 CPA/TCPA ve risk skoru
-
-- **CPA/TCPA** kurallardaki 8.4 tanımının birebir uygulaması (`kod/cpa.py`); kurallardaki örnek satırlar aynen üretiliyor (örn. 0,308 nm / 194,3 sn).
-- **Risk skoru (0–100):** her gemi için yaklaşma mesafesi, yaklaşmanın zamanı ve gemi boyu; bunlara sığ suya yakınlık ekleniyor. 70 ve üstü **ALARM**, 40 ve üstü **UYARI**.
-
-![CPA ve risk](grafikler/06_cpa_risk_zaman_final_07.png)
+![Speed and lateral position profile](grafikler/04_profil_acik_02.png)
 
 ---
 
-## 🎥 3D köprüüstü ve 2D harita
+## 🎯 CPA/TCPA and risk score
 
-Internetsiz çalışan Three.js görünümü:
-- Kaptanın gözünden pruva, kıyılar ve köprüler
-- AR etiketlerinde CPA, TCPA ve **gövdeye mesafe**
-- Gemiler tipine ve gerçek boyuna göre çiziliyor (tanker, kargo, vapur, römorkör, gezi teknesi)
-- Kuş bakışı pencere, 2D harita, canlı CPA tablosu ve zaman grafiği
-- Konumu sıçrayan gemiler **⚠ AIS sıçraması** olarak işaretleniyor
+- **CPA/TCPA** is an exact implementation of rule 8.4 (`kod/cpa.py`); the example rows in the rules are reproduced exactly (e.g. 0.308 nm / 194.3 s).
+- **Risk score (0–100):** per ship, based on closest-approach distance, time to it and ship length, combined with proximity to shallow water. ≥ 70 **ALARM**, ≥ 40 **WARNING**.
 
-![Köprü altından geçiş](docs/kopru_alti.jpg)
+![CPA and risk](grafikler/06_cpa_risk_zaman_final_07.png)
+
+---
+
+## 🎥 3D bridge view and 2D map
+
+Offline Three.js viewer:
+- Bow, shores and bridges from the captain's point of view
+- AR labels with CPA, TCPA and **distance to hull**
+- Ships drawn by type and real dimensions (tanker, cargo, ferry, tug, pleasure craft)
+- Bird's-eye inset, 2D map, live CPA table and time chart
+- Ships with position jumps flagged as **⚠ AIS jump**
+
+![Passing under the bridge](docs/kopru_alti.jpg)
 
 <details>
-<summary>🌌 Bonus: gotik "Yıldızlı Gece" teması (<code>index_gotik.html</code>)</summary>
+<summary>🌌 Bonus: gothic "Starry Night" theme (<code>index_gotik.html</code>)</summary>
 
-![Gotik tema](docs/gotik.jpg)
+![Gothic theme](docs/gotik.jpg)
 
 </details>
 
 ---
 
-## ⚙️ Kurulum ve çalıştırma
+## ⚙️ Setup and usage
 
 ```bash
 pip install -r kod/requirements.txt
 ```
 
 ```bash
-# 1) Eğitim tablosu ve model karşılaştırması (en iyi model kod/modeller/ altına kaydedilir)
+# 1) Training table and model comparison (best model saved under kod/modeller/)
 python egitim_seti.py --paket . --cikis egitim_seti.parquet
 python kod/model_egit.py
 
-# 2) Güvenlik ayarı araması (isteğe bağlı; sonuç kod/guvenlik_ayar.json)
+# 2) Safety parameter search (optional; result in kod/guvenlik_ayar.json)
 python guvenlik_ayar_ara.py
 
-# 3) Tüm senaryoları çalıştır ve kontrol et
+# 3) Run all scenarios and check
 python calistir_hepsi.py
 python kontrol.py finaller cikti
 
-# 4) Görselleştirme
+# 4) Visualization
 python gorsel/gorsel_veri.py finaller/final_01.json cikti
-# Chrome'da aç: gorsel/gorunum/index.html?senaryo=final_01
+# Open in Chrome: gorsel/gorunum/index.html?senaryo=final_01
 
-# 5) Sunum grafikleri
+# 5) Presentation charts
 python grafikler.py
 ```
 
-## 📁 Klasör yapısı
+## 📁 Project structure
 
 ```
 kod/
-  calistir.py        simülasyon döngüsü (karar = model + güvenlik)
-  kaptan.py          ortak özellik kodu (eğitim = simülasyon)
-  model_egit.py      5 algoritma × 2 veri kaynağı karşılaştırması
-  guvenlik.py        yanal kaçınma ve karaya oturma kontrolü
-  cpa.py · risk.py   CPA/TCPA (kurallar 8.4) ve risk skoru
-gorsel/              3D/2D görünüm ve video kaydı
-grafikler.py         sunum grafikleri
-egitim_seti.py       eğitim tablosu
-guvenlik_ayar_ara.py güvenlik parametre araması
-calistir_hepsi.py    tüm senaryolar + özet
+  calistir.py        simulation loop (decision = model + safety)
+  kaptan.py          shared feature code (training = simulation)
+  model_egit.py      5 algorithms × 2 data sources comparison
+  guvenlik.py        lateral avoidance and grounding check
+  cpa.py · risk.py   CPA/TCPA (rule 8.4) and risk score
+gorsel/              3D/2D viewer and video recording
+grafikler.py         presentation charts
+egitim_seti.py       training table
+guvenlik_ayar_ara.py safety parameter search
+calistir_hepsi.py    all scenarios + summary
 ```
 
-> ⚠️ Yarışma veri paketi (AIS, harita, senaryolar) organizatörlere aittir ve bu repoda yer almaz. Kodu çalıştırmak için paketi kök klasöre koyun.
+> ⚠️ The competition data package (AIS, map, scenarios) belongs to the organizers and is not included in this repository. Place the package in the root folder to run the code.
 
 ---
 
-## 🔍 Dürüst sınırlar ve sonraki adımlar
+## 🔍 Honest limitations and next steps
 
-- Güvenlik katmanı rota benzerliğinden bir miktar ödün veriyor (bilinçli bir seçim).
-- Puanlama nokta mesafesini ölçüyor; gövde boyutunu hesaba katan kaçınma denendi ama yoğun küçük tekne trafiğinde daha kötü sonuç verdi.
-- Konumu aniden sıçrayan küçük teknelerde kaçınmanın sınırı var.
-- **Sonraki adımlar:** trafiği gören ve kaçınmayı da gerçek kaptanlardan öğrenen bir model; hazırlanan veri genişletme setinin (52.860 satır) modele bağlanması; omurga altı boşluk (draft–derinlik) kontrolü.
+- The safety layer trades some route similarity for safety (a deliberate choice).
+- The scorer measures point-to-point distance; hull-aware avoidance was tried but performed worse in dense small-craft traffic.
+- Avoidance has limits with small craft whose positions suddenly jump.
+- **Next steps:** a model that sees traffic and learns avoidance from real captains; connecting the prepared augmentation set (52,860 rows) to the model; an under-keel clearance (draft vs. depth) check.
 
 ---
 
 <div align="center">
 
-**Freebird** · Yaşar Üniversitesi Bilgisayar Mühendisliği
+**Freebird** · Yaşar University, Computer Engineering
 
 </div>
