@@ -1,0 +1,38 @@
+# Yarışma veri paketi (organizatörlere ait, büyük dosyalar)
+veri/
+ais/
+senaryolar/
+finaller/
+ornek/
+prep_out/
+out/
+*.json.zip
+*.zip
+
+# Üretilen çıktılar
+cikti/
+_grafik_kosu/
+_ayar_ara/
+sonuclar/model_detay*.csv
+gorsel/gorunum/veri_*.js
+video/
+
+# Büyük ara dosyalar ve modeller
+*.parquet
+*.joblib
+kod/modeller/
+*.geojson
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
