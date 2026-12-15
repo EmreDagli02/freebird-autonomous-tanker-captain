@@ -14,8 +14,9 @@ Autonomous AI-based vessel navigation and collision avoidance system for safe ta
 ![Three.js](https://img.shields.io/badge/Three.js-3D%20Bridge%20View-000000?logo=threedotjs)
 ![Offline](https://img.shields.io/badge/runs-offline-success)
 
-![Uploading Ekran görüntüsü 2026-12-12 133933.png…]()
+<img width="1918" height="1013" alt="Ekran görüntüsü 2026-12-12 133933" src="https://github.com/user-attachments/assets/0ae83a1b-c558-4c6e-9801-cd7c26fcca18" />
 
+![Uploading Ekran görüntüsü 2026-12-12 133933.png…]()
 
 </div>
 
