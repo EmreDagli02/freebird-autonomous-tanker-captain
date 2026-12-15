@@ -1,0 +1,4 @@
+{
+ "secilen": "Ensemble (0.6 LightGBM + 0.4 MLP) [B: tüm geçişler (val/test gemileri hariç)]",
+ "olcut": "doğrulama kapalı döngü puanı, karaya oturma yok"
+}

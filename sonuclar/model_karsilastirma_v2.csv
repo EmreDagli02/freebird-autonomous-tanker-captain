@@ -1,0 +1,14 @@
+kaynak,model,hiz_hatasi_kn_dogrulama,hiz_hatasi_kn_test,puan_dogrulama,puan_test,yol_hatasi_m_dogrulama,yol_hatasi_m_test,zaman_hatasi_sn_dogrulama,zaman_hatasi_sn_test,karaya_oturan
+B: tüm geçişler (val/test gemileri hariç),Ensemble (0.6 LightGBM + 0.4 MLP),0.836,1.249,4.703,4.402,62.559,67.322,144.719,393.186,0
+A: takım train (28 geçiş),LightGBM Huber,0.688,1.224,4.693,4.256,95.611,88.78,96.885,351.542,0
+A: takım train (28 geçiş),LightGBM,0.816,1.276,4.167,4.103,81.942,77.083,123.385,343.522,0
+B: tüm geçişler (val/test gemileri hariç),MLP,0.908,1.426,4.088,3.973,76.003,63.808,142.037,495.467,0
+A: takım train (28 geçiş),Ensemble (0.6 LightGBM + 0.4 MLP),0.88,1.432,4.018,3.859,82.999,74.259,129.649,398.447,0
+A: takım train (28 geçiş),Ridge,0.91,1.206,3.784,4.163,67.145,67.807,135.934,245.956,0
+B: tüm geçişler (val/test gemileri hariç),LightGBM (temel özellikler),0.966,1.09,3.656,4.661,69.315,73.408,158.53,259.648,0
+B: tüm geçişler (val/test gemileri hariç),LightGBM,0.923,1.229,3.496,4.117,73.597,81.604,150.903,343.573,0
+A: takım train (28 geçiş),LightGBM (temel özellikler),0.911,1.216,3.375,3.337,84.869,80.907,163.46,255.698,0
+B: tüm geçişler (val/test gemileri hariç),LightGBM Huber,0.922,1.229,3.299,4.184,82.19,94.002,161.65,349.132,0
+B: tüm geçişler (val/test gemileri hariç),Ridge,0.983,1.25,2.999,3.91,66.817,68.177,158.384,252.745,0
+A: takım train (28 geçiş),MLP,1.112,1.567,2.809,3.239,85.502,80.541,230.995,426.961,0
+-,Baseline (örnek kaptan),1.291,1.535,0.0,0.0,66.633,59.757,279.163,322.812,0
