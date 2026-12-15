@@ -16,7 +16,8 @@ Autonomous AI-based vessel navigation and collision avoidance system for safe ta
 
 <img width="1918" height="1013" alt="Ekran görüntüsü 2026-12-12 133933" src="https://github.com/user-attachments/assets/0ae83a1b-c558-4c6e-9801-cd7c26fcca18" />
 
-![Uploading Ekran görüntüsü 2026-12-12 133933.png…]()
+
+
 
 </div>
 
@@ -67,7 +68,8 @@ The raw 53-day AIS dataset (15 million records) was never used directly. Every s
 
 > 💡 **Finding:** tankers longer than 200 m spend **58%** of their time left of the separation line, following deep water. The model learned this from real captains.
 
-![Anomalies](grafikler/08_anomali_turleri.png)
+<img width="1111" height="612" alt="Ekran görüntüsü 2026-12-15 225603" src="https://github.com/user-attachments/assets/fdee8fef-fa8f-4030-bc99-d8be33d2b909" />
+
 
 ---
 
@@ -75,7 +77,7 @@ The raw 53-day AIS dataset (15 million records) was never used directly. Every s
 
 We evaluated models not by one-step error but **in closed loop with the official scoring formula**: each model starts from a real starting point and sails to the exit on its own decisions. (kNN looked good on one-step error but ran aground in 5 passages in closed loop.)
 
-![Model comparison](grafikler/01_model_karsilastirma.png)
+<img width="1112" height="641" alt="Ekran görüntüsü 2026-12-15 225645" src="https://github.com/user-attachments/assets/848d9ea6-f399-4461-bf6d-b276b46c5a69" />
 
 **Key findings**
 1. **Ensemble wins:** validation 4.70, test 4.40. The two scores are close, so the model is not overfitting.
@@ -99,7 +101,8 @@ Traffic is replayed from real AIS records and other ships do not give way. At ev
 - Traffic velocity is computed from position change over the last 2 minutes, not from reported COG (some ships report wrong courses).
 - Grounding is checked 3 minutes ahead against the scorer's forbidden area (land and water shallower than 10 m).
 
-![Closest approach in finals](grafikler/05_finaller_en_yakin_gecis.png)
+<img width="1098" height="597" alt="Ekran görüntüsü 2026-12-15 225956" src="https://github.com/user-attachments/assets/eefe0f6d-641b-48d9-899d-dbd6e9c17c95" />
+
 
 **A deliberate trade-off:** the model alone follows the real track more closely but can collide. A collision zeroes route, time and speed scores for that final, so we chose safety.
 
@@ -120,10 +123,12 @@ We tried and measured four avoidance approaches:
 ---
 
 ## 📊 Comparison with the baseline
+<img width="927" height="532" alt="Ekran görüntüsü 2026-12-15 225620" src="https://github.com/user-attachments/assets/042f657a-4537-4ce4-adc2-1ac0ae8ef4dc" />
 
-![Errors on open scenarios](grafikler/02_acik_hatalar_baseline_vs_model.png)
 
-![Speed and lateral position profile](grafikler/04_profil_acik_02.png)
+<img width="582" height="300" alt="Ekran görüntüsü 2026-12-15 225914" src="https://github.com/user-attachments/assets/b99fb4da-8028-42ca-9d8d-f703c48a8cba" />
+
+
 
 ---
 
@@ -132,7 +137,8 @@ We tried and measured four avoidance approaches:
 - **CPA/TCPA** is an exact implementation of rule 8.4 (`kod/cpa.py`); the example rows in the rules are reproduced exactly (e.g. 0.308 nm / 194.3 s).
 - **Risk score (0–100):** per ship, based on closest-approach distance, time to it and ship length, combined with proximity to shallow water. ≥ 70 **ALARM**, ≥ 40 **WARNING**.
 
-![CPA and risk](grafikler/06_cpa_risk_zaman_final_07.png)
+<img width="1112" height="641" alt="Ekran görüntüsü 2026-12-15 225645" src="https://github.com/user-attachments/assets/b38d801e-679b-4d19-9e70-214ba7a95ea6" />
+
 
 ---
 
@@ -144,15 +150,6 @@ Offline Three.js viewer:
 - Ships drawn by type and real dimensions (tanker, cargo, ferry, tug, pleasure craft)
 - Bird's-eye inset, 2D map, live CPA table and time chart
 - Ships with position jumps flagged as **⚠ AIS jump**
-
-![Passing under the bridge](docs/kopru_alti.jpg)
-
-<details>
-<summary>🌌 Bonus: gothic "Starry Night" theme (<code>index_gotik.html</code>)</summary>
-
-![Gothic theme](docs/gotik.jpg)
-
-</details>
 
 ---
 
