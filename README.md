@@ -14,7 +14,13 @@ Autonomous AI-based vessel navigation and collision avoidance system for safe ta
 ![Three.js](https://img.shields.io/badge/Three.js-3D%20Bridge%20View-000000?logo=threedotjs)
 ![Offline](https://img.shields.io/badge/runs-offline-success)
 
-<img width="1918" height="1013" alt="Ekran görüntüsü 2026-12-12 133933" src="https://github.com/user-attachments/assets/0ae83a1b-c558-4c6e-9801-cd7c26fcca18" />
+
+
+
+https://github.com/user-attachments/assets/bbef60fc-ecc2-46fb-b557-ce6dda5e1def
+
+
+
 
 
 
@@ -34,6 +40,8 @@ Autonomous AI-based vessel navigation and collision avoidance system for safe ta
 | 🔁 **Reproducibility** | Deterministic: running the same scenario twice gives byte-identical tracks |
 
 We treated the problem as a **machine learning project**: data → preprocessing → model comparison → safety layer → visualization.
+
+<img width="1918" height="1013" alt="Ekran görüntüsü 2026-12-12 133933" src="https://github.com/user-attachments/assets/0ae83a1b-c558-4c6e-9801-cd7c26fcca18" />
 
 ---
 
