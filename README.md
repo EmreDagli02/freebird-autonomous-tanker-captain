@@ -52,6 +52,13 @@ cikti/iz_*.csv + cpa_*.csv  ──►  kontrol.py (same checks as the official s
     └──►  gorsel/gorsel_veri.py  ──►  gorsel/gorunum/index.html  (3D bridge + 2D map)
 ```
 
+
+
+
+
+
+
+
 ---
 
 ## 🧹 Preprocessing: built to prevent data leakage
